@@ -70,7 +70,7 @@ jobs:
   build-windows:
     strategy:
       matrix:
-        os: [windows-latest]
+        os: [windows-2022]
         config: [Debug, Release]
 
     runs-on: ${{ matrix.os }}
