@@ -61,19 +61,19 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
 endif()
 
 # Adds a plugin target.
-set(TREMOLO_PLUGIN_NAME "TODO: set your plugin name")
+set(TREMOLO_PLUGIN_NAME "MyTremolo")
 juce_add_plugin(
   TremoloCoursePlugin
   PRODUCT_NAME
     ${TREMOLO_PLUGIN_NAME}
   VERSION
-    # TODO: add version
+    0.0.0
   COMPANY_NAME
-    # TODO: add company
+    JonabajStudios
   PLUGIN_MANUFACTURER_CODE
-    # TODO: add plugin manufacturer code
+    Jbaj
   PLUGIN_CODE
-    # TODO: add plugin code
+    Moto
   FORMATS
     Standalone
     AU
