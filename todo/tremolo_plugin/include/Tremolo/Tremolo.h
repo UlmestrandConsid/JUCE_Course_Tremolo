@@ -14,7 +14,7 @@ namespace tremolo {
             }
         }
 
-        void prepare(double sampleRate, int expectedMaxFramesPerBlock) {
+        void prepare(const double sampleRate, const int expectedMaxFramesPerBlock) {
             const juce::dsp::ProcessSpec processSpec{
                 .sampleRate = sampleRate,
                 .maximumBlockSize = static_cast<juce::uint32>(expectedMaxFramesPerBlock),
@@ -23,18 +23,20 @@ namespace tremolo {
             for (auto& lfo : lfos) {
                 lfo.prepare(processSpec);
             }
+            waveformSmoother.reset(sampleRate, 0.025);
         }
 
-        void setLfoWaveform(const LfoWaveform waveform) noexcept {
+        void setLfoWaveform(const LfoWaveform waveform) {
             jassert(waveform == LfoWaveform::sine || waveform == LfoWaveform::triangle);
-            currentLfo = waveform;
+            lfoToSet = waveform;
         }
 
         void process(juce::AudioBuffer<float> &buffer) noexcept {
             updateLfoWaveform();
+
             // for each frame
             for (const auto frameIndex: std::views::iota(0, buffer.getNumSamples())) {
-                // TODO: generate the LFO value
+
                 const auto lfoValue = getNextLfoValue();
                 constexpr auto modulationDepth = 0.4f;
                 const auto modulationValue = (modulationDepth * lfoValue) + 1.f;
@@ -66,18 +68,24 @@ namespace tremolo {
     private:
         // You should put class members and private functions here
 
-        static float triangle(const float phase) noexcept {
+        static float triangle(const float phase) {
             const auto ft = phase / juce::MathConstants<float>::twoPi;
-            return (4.f * std::abs(ft - std::floor(ft + 0.5))) - 1.f;
+            return (4.f * std::abs(ft - std::floor(ft + 0.5f))) - 1.f;
         }
 
         float getNextLfoValue() {
+            if (waveformSmoother.isSmoothing()) {
+                return waveformSmoother.getNextValue();
+            }
+
             return lfos[juce::toUnderlyingType(currentLfo)].processSample(0.f);
         }
 
         void updateLfoWaveform() {
             if (currentLfo != lfoToSet) {
+                waveformSmoother.setCurrentAndTargetValue(getNextLfoValue());
                 currentLfo = lfoToSet;
+                waveformSmoother.setTargetValue(getNextLfoValue());
             }
         }
 
@@ -88,5 +96,7 @@ namespace tremolo {
 
         LfoWaveform currentLfo = LfoWaveform::sine;
         LfoWaveform lfoToSet = LfoWaveform::sine;
+
+        juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> waveformSmoother;
     };
 } // namespace tremolo
