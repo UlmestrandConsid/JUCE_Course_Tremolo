@@ -13,12 +13,26 @@ namespace tremolo {
       processor.addParameter(parameter.release());
       return parameterReference;
     }
+
+    juce::AudioParameterFloat& createGainParameter(juce::AudioProcessor& processor) {
+      constexpr auto versionHint = 1;
+      auto parameter = std::make_unique<juce::AudioParameterFloat>(
+        juce::ParameterID{"gain.value", versionHint},
+        "Gain",
+        juce::NormalisableRange<float>{-12.f, 12.f, 0.1f, 1.f, },
+        0.f,
+        juce::AudioParameterFloatAttributes{}.withLabel("dB"));
+      auto& parameterReference = *parameter;
+      processor.addParameter(parameter.release());
+      return parameterReference;
+    }
+
   }
 Parameters::Parameters(juce::AudioProcessor& processor)
 // TODO: create parameters
 // TODO: retrieve references to parameters
 // TODO: add parameters to the processor
-  :rate{createModulationRateParameter(processor)}
+  : rate{createModulationRateParameter(processor)}, gain{createGainParameter(processor)}
 {
 }
 }  // namespace tremolo
