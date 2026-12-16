@@ -1,7 +1,7 @@
 
 namespace tremolo {
   namespace {
-    auto& appParameterToProcessor(juce::AudioProcessor& processor, auto parameter) {
+    auto& addParameterToProcessor(juce::AudioProcessor& processor, auto parameter) {
       auto& parameterReference = *parameter;
       processor.addParameter(parameter.release());
       return parameterReference;
@@ -15,7 +15,7 @@ namespace tremolo {
         juce::NormalisableRange<float>{0.1f, 20.0f, 0.01f, 0.4f, },
         5.f,
         juce::AudioParameterFloatAttributes{}.withLabel("Hz"));
-      return appParameterToProcessor(processor, std::move(parameter));
+      return addParameterToProcessor(processor, std::move(parameter));
     }
 
     juce::AudioParameterFloat& createGainParameter(juce::AudioProcessor& processor) {
@@ -26,7 +26,7 @@ namespace tremolo {
         juce::NormalisableRange<float>{-12.f, 12.f, 0.1f, 1.f, },
         0.f,
         juce::AudioParameterFloatAttributes{}.withLabel("dB"));
-      return appParameterToProcessor(processor, std::move(parameter));
+      return addParameterToProcessor(processor, std::move(parameter));
     }
 
     juce::AudioParameterBool& createBypassedParameter(juce::AudioProcessor& processor) {
@@ -35,7 +35,17 @@ namespace tremolo {
         juce::ParameterID{"bypassed", versionHint},
         "Bypass",
         false);
-      return appParameterToProcessor(processor, std::move(parameter));
+      return addParameterToProcessor(processor, std::move(parameter));
+    }
+
+    juce::AudioParameterChoice& createWaveformParameter(juce::AudioProcessor& processor) {
+      constexpr auto versionHint = 1;
+      auto parameter = std::make_unique<juce::AudioParameterChoice>(
+        juce::ParameterID{"waveform", versionHint},
+        "Waveform",
+        juce::StringArray{ "sine", "triangle" },
+        0);
+      return addParameterToProcessor(processor, std::move(parameter));
     }
 
   }
@@ -45,7 +55,8 @@ Parameters::Parameters(juce::AudioProcessor& processor)
 // TODO: add parameters to the processor
   : rate{createModulationRateParameter(processor)},
     gain{createGainParameter(processor)},
-    bypassed{createBypassedParameter(processor)}
+    bypassed{createBypassedParameter(processor)},
+    waveform{createWaveformParameter(processor)}
 {
 }
 }  // namespace tremolo

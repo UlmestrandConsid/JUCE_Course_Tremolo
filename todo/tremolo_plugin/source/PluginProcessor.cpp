@@ -109,23 +109,26 @@ void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     buffer.clear(channelToClear, 0, buffer.getNumSamples());
   }
 
+  // Handle modulation rate parameter
   tremolo.setModulationRate(parameters.rate.get());
+
+  // Handle gain parameter
   const float outputGain = juce::Decibels::decibelsToGain(parameters.gain.get());
   buffer.applyGainRamp(
     0,
     buffer.getNumSamples(),
     previousOutputGain,
     outputGain);
+previousOutputGain = outputGain;
 
-  previousOutputGain = outputGain;
+  // Handle waveform parameter
+  tremolo.setLfoWaveform(static_cast<Tremolo::LfoWaveform>(parameters.waveform.getIndex()));
 
-  // TODO: check for bypass
+  // Handle bypass parameter
   bypassTransitionSmoother.setBypass(parameters.bypassed.get());
-
   if (parameters.bypassed.get() && !bypassTransitionSmoother.isTransitioning()) {
     return;
   }
-
   bypassTransitionSmoother.setDryBuffer(buffer);
 
   // apply tremolo
