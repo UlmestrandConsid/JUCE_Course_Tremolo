@@ -56,6 +56,13 @@ void PluginProcessor::prepareToPlay(double sampleRate,
   // initialization that you need, e.g., allocate memory.
 
   tremolo.prepare(sampleRate, expectedMaxFramesPerBlock);
+
+  bypassTransitionSmoother.prepare({
+    .sampleRate = sampleRate,
+    .maximumBlockSize = static_cast<juce::uint32>(expectedMaxFramesPerBlock),
+    .numChannels = static_cast<juce::uint32>(
+      juce::jmax(getTotalNumInputChannels(), getTotalNumOutputChannels())),
+  });
 }
 
 void PluginProcessor::releaseResources() {
@@ -103,16 +110,27 @@ void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer,
   }
 
   tremolo.setModulationRate(parameters.rate.get());
-  buffer.applyGain(juce::Decibels::decibelsToGain(parameters.gain.get()));
+  const float outputGain = juce::Decibels::decibelsToGain(parameters.gain.get());
+  buffer.applyGainRamp(
+    0,
+    buffer.getNumSamples(),
+    previousOutputGain,
+    outputGain);
+
+  previousOutputGain = outputGain;
 
   // TODO: check for bypass
+  bypassTransitionSmoother.setBypass(parameters.bypassed.get());
 
-  if (parameters.bypassed.get()) {
+  if (parameters.bypassed.get() && !bypassTransitionSmoother.isTransitioning()) {
     return;
   }
 
+  bypassTransitionSmoother.setDryBuffer(buffer);
+
   // apply tremolo
   tremolo.process(buffer);
+  bypassTransitionSmoother.mixToWetBuffer(buffer);
 }
 
 bool PluginProcessor::hasEditor() const {
