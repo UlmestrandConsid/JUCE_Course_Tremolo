@@ -43,7 +43,7 @@ namespace tremolo {
       auto parameter = std::make_unique<juce::AudioParameterChoice>(
         juce::ParameterID{"waveform", versionHint},
         "Waveform",
-        juce::StringArray{ "sine", "triangle" },
+        juce::StringArray{ "Sine", "Triangle" },
         0);
       return addParameterToProcessor(processor, std::move(parameter));
     }
