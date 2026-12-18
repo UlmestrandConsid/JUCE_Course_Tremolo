@@ -2,6 +2,7 @@ namespace tremolo {
 namespace {
     struct SerializableParameters {
         float rate;
+        float depth;
         float gain;
         bool bypassed;
         juce::String waveform;
@@ -24,13 +25,18 @@ namespace {
             }
 
             archive(
-                named("modulationRateHz", t.rate), named("gain", t.gain), named("bypassed", t.bypassed), named("modulationWaveform", t.waveform));
+                named("modulationRateHz", t.rate),
+                named("modulationDepth", t.depth),
+                named("gain", t.gain),
+                named("bypassed", t.bypassed),
+                named("modulationWaveform", t.waveform));
         }
     };
 
     SerializableParameters from(const tremolo::Parameters& parameters) {
         return {
             .rate = parameters.rate.get(),
+            .depth = parameters.depth.get(),
             .gain = parameters.gain.get(),
             .bypassed = parameters.bypassed.get(),
             .waveform = parameters.waveform.getCurrentChoiceName(),
@@ -74,6 +80,7 @@ juce::Result JsonSerializer::deserialize(juce::InputStream& input,
     }
 
     parameters.waveform = modulationWaveformIndex;
+    parameters.depth = parsedParameters->depth;
     parameters.gain = parsedParameters->gain;
     parameters.rate = parsedParameters->rate;
     parameters.bypassed = parsedParameters->bypassed;

@@ -24,6 +24,7 @@ namespace tremolo {
                 lfo.prepare(processSpec);
             }
             waveformSmoother.reset(sampleRate, 0.025);
+            modulationDepthSmoother.reset(sampleRate, 0.01);
         }
 
         void setLfoWaveform(const LfoWaveform waveform) {
@@ -37,6 +38,10 @@ namespace tremolo {
             }
         }
 
+        void setModulationDepth(const float depth) {
+            modulationDepthSmoother.setTargetValue(depth);
+        }
+
         void process(juce::AudioBuffer<float> &buffer) noexcept {
             updateLfoWaveform();
 
@@ -44,11 +49,8 @@ namespace tremolo {
             for (const auto frameIndex: std::views::iota(0, buffer.getNumSamples())) {
 
                 const auto lfoValue = getNextLfoValue();
-                constexpr auto modulationDepth = 0.4f;
+                const auto modulationDepth = modulationDepthSmoother.getNextValue();
                 const auto modulationValue = (modulationDepth * lfoValue) + 1.f;
-
-                // TODO: calculate the modulation value
-
 
                 // for each channel sample in the frame
                 for (const auto channelIndex:
@@ -103,6 +105,7 @@ namespace tremolo {
         LfoWaveform currentLfo = LfoWaveform::sine;
         LfoWaveform lfoToSet = LfoWaveform::sine;
 
-        juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> waveformSmoother;
+        juce::SmoothedValue<float> waveformSmoother;
+        juce::SmoothedValue<float> modulationDepthSmoother;
     };
 } // namespace tremolo

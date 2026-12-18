@@ -15,6 +15,7 @@ TEST(JsonSerializer, SerializeToString) {
   "__version__": 1,
   "pluginName": "MyTremolo",
   "modulationRateHz": 10.0,
+  "modulationDepth": 0.4,
   "gain": 0.0,
   "bypassed": true,
   "modulationWaveform": "Triangle"
@@ -36,6 +37,7 @@ TEST(JsonSerializer, DeserializeFromString) {
   "__version__": 1,
   "pluginName": "MyTremolo",
   "modulationRateHz": 10.0,
+  "modulationDepth": 0.3,
   "gain": 0.0,
   "bypassed": true,
   "modulationWaveform": "Triangle"
@@ -52,6 +54,7 @@ TEST(JsonSerializer, DeserializeFromString) {
 
   EXPECT_TRUE(result.wasOk());
   EXPECT_FLOAT_EQ(parameters.rate, 10.f);
+  EXPECT_FLOAT_EQ(parameters.depth, 0.3f);
   EXPECT_TRUE(parameters.bypassed);
   EXPECT_EQ(juce::String{"Triangle"},
             parameters.waveform.getCurrentChoiceName());
@@ -64,6 +67,7 @@ TEST(JsonSerializer, DontUpdateParametersWhenWaveformNameIsInvalid) {
   "__version__": 1,
   "pluginName": "MyTremolo",
   "modulationRateHz": 10.0,
+  "modulationDepth": 0.4,
   "gain": 0.0,
   "bypassed": true,
   "modulationWaveform": "Foo"

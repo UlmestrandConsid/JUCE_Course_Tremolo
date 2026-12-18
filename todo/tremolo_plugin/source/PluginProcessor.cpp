@@ -112,6 +112,9 @@ void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer,
   // Handle modulation rate parameter
   tremolo.setModulationRate(parameters.rate.get());
 
+  // Handle modulation depth parameter
+  tremolo.setModulationDepth(parameters.depth.get());
+
   // Handle gain parameter
   const float outputGain = juce::Decibels::decibelsToGain(parameters.gain.get());
   buffer.applyGainRamp(
@@ -119,7 +122,7 @@ void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     buffer.getNumSamples(),
     previousOutputGain,
     outputGain);
-previousOutputGain = outputGain;
+  previousOutputGain = outputGain;
 
   // Handle waveform parameter
   tremolo.setLfoWaveform(static_cast<Tremolo::LfoWaveform>(parameters.waveform.getIndex()));
