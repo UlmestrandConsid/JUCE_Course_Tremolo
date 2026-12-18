@@ -69,6 +69,10 @@ juce::Result JsonSerializer::deserialize(juce::InputStream& input,
     }
 
     const auto modulationWaveformIndex = parameters.waveform.choices.indexOf(parsedParameters->waveform);
+    if (modulationWaveformIndex == -1) {
+        return juce::Result::fail("Saved modulation wave form value does not exist, aborting parameter retrieval");
+    }
+
     parameters.waveform = modulationWaveformIndex;
     parameters.gain = parsedParameters->gain;
     parameters.rate = parsedParameters->rate;
