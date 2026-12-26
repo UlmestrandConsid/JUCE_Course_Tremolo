@@ -13,6 +13,7 @@ namespace tremolo {
         juce::ImageComponent logo;
 
         juce::Slider rateSlider;
+        juce::Slider lfoCurveWidthSlider;
 
         LfoVisualizer lfoVisualizer;
 

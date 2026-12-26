@@ -7,7 +7,7 @@ namespace tremolo {
     public:
         void paint (juce::Graphics& g) override {
             g.setColour(juce::Colours::mediumseagreen);
-            g.strokePath(wave, juce::PathStrokeType{4.f});
+            g.strokePath(wave, juce::PathStrokeType{lfoStrokeWidth});
         }
 
         void resized() override {
@@ -19,10 +19,14 @@ namespace tremolo {
             waveform = newWaveform;
         }
 
+        void setStrokeWidth(const float newCurveWidth) {
+            lfoStrokeWidth = newCurveWidth;
+        }
+
     private:
         juce::Path wave;
-
         Tremolo::LfoWaveform waveform{Tremolo::LfoWaveform::sine};
+        float lfoStrokeWidth{4};
 
         void drawWave() {
             constexpr float pathOverscan{5.f};
