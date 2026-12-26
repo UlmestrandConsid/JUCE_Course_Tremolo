@@ -10,6 +10,8 @@ public:
     g.fillRect(rect1);
     g.setColour(juce::Colours::blue);
     g.fillRect(rect2);
+    g.setColour(juce::Colours::whitesmoke);
+    g.fillEllipse(150, 150, 100, 100);
   }
 
   void resized() override {
@@ -25,6 +27,7 @@ public:
 private:
   juce::Rectangle<float> rect1;
   juce::Rectangle<float> rect2;
+
 };
 
 using MainComponent = Coordinates;
