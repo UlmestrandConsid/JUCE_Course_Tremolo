@@ -1,4 +1,5 @@
 #pragma once
+#include "LfoVisualizer.h"
 
 namespace tremolo {
 class PluginEditor : public juce::AudioProcessorEditor {
@@ -10,6 +11,8 @@ public:
 private:
   juce::ImageComponent background;
   juce::ImageComponent logo;
+
+  LfoVisualizer lfoVisualizer;
 
   JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginEditor)
 };
