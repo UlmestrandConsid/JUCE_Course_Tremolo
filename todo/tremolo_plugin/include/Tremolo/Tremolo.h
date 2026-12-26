@@ -9,7 +9,7 @@ namespace tremolo {
         };
 
         Tremolo() {
-            for (auto& lfo : lfos) {
+            for (auto &lfo: lfos) {
                 lfo.setFrequency(5.f /* Hz */, true);
             }
         }
@@ -20,7 +20,7 @@ namespace tremolo {
                 .maximumBlockSize = static_cast<juce::uint32>(expectedMaxFramesPerBlock),
                 .numChannels = 1u,
             };
-            for (auto& lfo : lfos) {
+            for (auto &lfo: lfos) {
                 lfo.prepare(processSpec);
             }
             waveformSmoother.reset(sampleRate, 0.025);
@@ -33,7 +33,7 @@ namespace tremolo {
         }
 
         void setModulationRate(const float rateHz) {
-            for (auto& lfo : lfos) {
+            for (auto &lfo: lfos) {
                 lfo.setFrequency(rateHz);
             }
         }
@@ -47,7 +47,6 @@ namespace tremolo {
 
             // for each frame
             for (const auto frameIndex: std::views::iota(0, buffer.getNumSamples())) {
-
                 const auto lfoValue = getNextLfoValue();
                 const auto modulationDepth = modulationDepthSmoother.getNextValue();
                 const auto modulationValue = (modulationDepth * lfoValue) + 1.f;
@@ -68,7 +67,7 @@ namespace tremolo {
         }
 
         void reset() noexcept {
-            for (auto& lfo : lfos) {
+            for (auto &lfo: lfos) {
                 lfo.reset();
             }
         }
@@ -98,8 +97,8 @@ namespace tremolo {
         }
 
         std::array<juce::dsp::Oscillator<float>, 2u> lfos{
-            juce::dsp::Oscillator<float> { [](auto phase) { return std::sin(phase); }},
-            juce::dsp::Oscillator<float> {triangle},
+            juce::dsp::Oscillator<float>{[](auto phase) { return std::sin(phase); }},
+            juce::dsp::Oscillator<float>{triangle},
         };
 
         LfoWaveform currentLfo = LfoWaveform::sine;

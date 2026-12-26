@@ -1,53 +1,63 @@
 #pragma once
 
 namespace tremolo {
-class PluginProcessor : public juce::AudioProcessor {
-public:
-  PluginProcessor();
+    class PluginProcessor : public juce::AudioProcessor {
+    public:
+        PluginProcessor();
 
-  void prepareToPlay(double sampleRate, int expectedMaxFramesPerBlock) override;
+        void prepareToPlay(double sampleRate, int expectedMaxFramesPerBlock) override;
 
-  void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
-  using AudioProcessor::processBlock;
+        void processBlock(juce::AudioBuffer<float> &, juce::MidiBuffer &) override;
 
-  void releaseResources() override;
+        using AudioProcessor::processBlock;
 
-  juce::AudioProcessorEditor* createEditor() override;
-  bool hasEditor() const override;
+        void releaseResources() override;
 
-  const juce::String getName() const override;
+        juce::AudioProcessorEditor *createEditor() override;
 
-  bool isBusesLayoutSupported(const BusesLayout& layouts) const override;
+        bool hasEditor() const override;
 
-  bool acceptsMidi() const override;
-  bool producesMidi() const override;
-  bool isMidiEffect() const override;
-  double getTailLengthSeconds() const override;
+        const juce::String getName() const override;
 
-  int getNumPrograms() override;
-  int getCurrentProgram() override;
-  void setCurrentProgram(int index) override;
-  const juce::String getProgramName(int index) override;
-  void changeProgramName(int index, const juce::String& newName) override;
+        bool isBusesLayoutSupported(const BusesLayout &layouts) const override;
 
-  void getStateInformation(juce::MemoryBlock& destData) override;
-  void setStateInformation(const void* data, int sizeInBytes) override;
+        bool acceptsMidi() const override;
 
-  juce::AudioProcessorParameter* getBypassParameter() const override;
+        bool producesMidi() const override;
 
-  Parameters& getParameterRefs() noexcept {
-    return parameters;
-  };
+        bool isMidiEffect() const override;
 
-private:
-  // TODO: add parameters
-  Parameters parameters{*this};
+        double getTailLengthSeconds() const override;
 
-  Tremolo tremolo;
+        int getNumPrograms() override;
 
-  BypassTransitionSmoother bypassTransitionSmoother;
-  float previousOutputGain{0};
+        int getCurrentProgram() override;
 
-  JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginProcessor)
-};
-}  // namespace tremolo
+        void setCurrentProgram(int index) override;
+
+        const juce::String getProgramName(int index) override;
+
+        void changeProgramName(int index, const juce::String &newName) override;
+
+        void getStateInformation(juce::MemoryBlock &destData) override;
+
+        void setStateInformation(const void *data, int sizeInBytes) override;
+
+        juce::AudioProcessorParameter *getBypassParameter() const override;
+
+        Parameters &getParameterRefs() noexcept {
+            return parameters;
+        };
+
+    private:
+        // TODO: add parameters
+        Parameters parameters{*this};
+
+        Tremolo tremolo;
+
+        BypassTransitionSmoother bypassTransitionSmoother;
+        float previousOutputGain{0};
+
+        JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginProcessor)
+    };
+} // namespace tremolo

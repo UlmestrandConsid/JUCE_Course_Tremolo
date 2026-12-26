@@ -2,20 +2,20 @@
 #include "LfoVisualizer.h"
 
 namespace tremolo {
-class PluginEditor : public juce::AudioProcessorEditor {
-public:
-  explicit PluginEditor(PluginProcessor&);
+    class PluginEditor : public juce::AudioProcessorEditor {
+    public:
+        explicit PluginEditor(PluginProcessor &);
 
-  void resized() override;
+        void resized() override;
 
-private:
-  juce::ImageComponent background;
-  juce::ImageComponent logo;
+    private:
+        juce::ImageComponent background;
+        juce::ImageComponent logo;
 
-  juce::Slider rateSlider;
+        juce::Slider rateSlider;
 
-  LfoVisualizer lfoVisualizer;
+        LfoVisualizer lfoVisualizer;
 
-  JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginEditor)
-};
-}  // namespace tremolo
+        JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginEditor)
+    };
+} // namespace tremolo
