@@ -25,7 +25,7 @@ namespace tremolo {
             }
         }
 
-        float mySine(int x) const {
+        float mySine(const int x) const {
             const float phaseConstant{static_cast<float>(2.0*std::numbers::pi*5.0/getWidth())};
             const float amplitudeSlope{getHeight()*0.45f};
             const float amplitudeOffset = getHeight()*0.5f;
