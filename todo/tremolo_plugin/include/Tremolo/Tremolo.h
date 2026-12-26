@@ -73,13 +73,13 @@ namespace tremolo {
             }
         }
 
-    private:
-        // You should put class members and private functions here
-
         static float triangle(const float phase) {
             const auto ft = phase / juce::MathConstants<float>::twoPi;
             return (4.f * std::abs(ft - std::floor(ft + 0.5f))) - 1.f;
         }
+
+    private:
+        // You should put class members and private functions here
 
         float getNextLfoValue() {
             if (waveformSmoother.isSmoothing()) {

@@ -2,34 +2,46 @@
 #include <numbers>
 
 namespace tremolo {
+
     class LfoVisualizer : public juce::Component {
     public:
         void paint (juce::Graphics& g) override {
             g.setColour(juce::Colours::mediumseagreen);
-            g.strokePath(sine, juce::PathStrokeType{4.f});
+            g.strokePath(wave, juce::PathStrokeType{4.f});
         }
 
         void resized() override {
-            sine.clear();
-            drawSine();
+            wave.clear();
+            drawWave();
+        }
+
+        void setLfoWaveform(Tremolo::LfoWaveform newWaveform) {
+            waveform = newWaveform;
         }
 
     private:
-        juce::Path sine;
+        juce::Path wave;
 
-        void drawSine() {
+        Tremolo::LfoWaveform waveform{Tremolo::LfoWaveform::sine};
+
+        void drawWave() {
             constexpr float pathOverscan{5.f};
-            sine.startNewSubPath(-pathOverscan,mySine(-pathOverscan));
+            wave.startNewSubPath(-pathOverscan,myWave(-pathOverscan));
             for (const auto x : std::views::iota(1, getWidth()+pathOverscan)) {
-                sine.lineTo(x,mySine(x));
+                wave.lineTo(x,myWave(x));
             }
         }
 
-        float mySine(const int x) const {
-            const float phaseConstant{static_cast<float>(2.0*std::numbers::pi*5.0/getWidth())};
+        float myWave(const int x) const {
+            const float phaseConstant{static_cast<float>(juce::MathConstants<float>::twoPi*5.0/getWidth())};
             const float amplitudeSlope{getHeight()*0.45f};
             const float amplitudeOffset = getHeight()*0.5f;
-            return (std::sin(x*phaseConstant)*amplitudeSlope) + amplitudeOffset;
+            if (waveform == Tremolo::LfoWaveform::sine) {
+                return (std::sin(x*phaseConstant)*amplitudeSlope) + amplitudeOffset;
+            } else {
+                return (Tremolo::triangle(x*phaseConstant)*amplitudeSlope) + amplitudeOffset;
+            }
+
         }
     };
 }
